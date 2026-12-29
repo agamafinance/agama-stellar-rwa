@@ -101,6 +101,23 @@ export async function createAccount({ dir, headed = false, browser } = {}) {
 
   let live = false;
   for (let i = 0; i < 60 && !live; i++) {
+    // Since December 2026 the wallet pays its own way, so more screens follow:
+    // an offer of a post-quantum key from a phone, a fee account to fund, and
+    // the passkey once more. Press whichever one is waiting for an answer.
+    const pressed = await p
+      .eval(`(() => {
+        const b = [...document.querySelectorAll('button')].find(
+          (e) =>
+            e.offsetParent !== null &&
+            !e.disabled &&
+            (['fund-continue', 'fund-friendbot'].includes(e.id) ||
+              /^(continue without it|confirm|finish|lock it)/i.test(e.innerText.trim())),
+        );
+        b?.click();
+        return b ? b.innerText.trim() : null;
+      })()`)
+      .catch(() => null);
+    if (pressed) console.log('  pressed', pressed);
     live = await deployed(account);
     if (!live) await new Promise((r) => setTimeout(r, 3000));
   }

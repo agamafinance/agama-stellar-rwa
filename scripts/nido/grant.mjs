@@ -52,7 +52,15 @@ export async function walkGrants(p, { timeout = 420_000, start = 120_000 } = {})
       // The passkey screen. The virtual authenticator answers for it.
       await p.settle(1500);
       await p.clickId('approve').catch(() => {});
-      await sleep(4000);
+      // The page submits the document before it navigates, and pressing again
+      // meanwhile starts that over. Give it time, then say what it says.
+      const left = await p
+        .waitFor(`location.pathname.includes('/sign/') ? null : 'left'`, { timeout: 45_000 })
+        .catch(() => null);
+      if (!left) {
+        const said = await p.eval(`document.body.innerText.replace(/\\s+/g, ' ').slice(-400)`).catch(() => '');
+        console.log('  still on the signing page:', said);
+      }
     } else {
       // Back on the app. Either it is on its way to another rule, or the
       // ceremony is over and the page is running what the owner signed for.
