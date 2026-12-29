@@ -116,31 +116,21 @@ export function MarketCards({
 
 /// Where the prices come from, and when one was last written on chain.
 ///
-/// Eight of the ten markets carry a report signed by three independent
-/// RedStone signers, verified on chain. Two do not, and this says which
-/// rather than showing both the same way, because showing them the same way
-/// is lying about one of them.
+/// Public quotes, set by the oracle's admin, because RedStone's gateways need
+/// a key this deployment does not have. No signature stands behind them, so
+/// this does not claim one.
 export function PriceBadge({ markets }: { markets: Market[] }) {
   if (!markets.length) return null;
   const last = Math.max(...markets.map((m) => m.priceTime));
-  const unsigned = markets.filter((m) => m.stock.redstone !== m.stock.feed).map((m) => m.stock.ticker);
   const age = Math.max(0, Math.floor(Date.now() / 1000) - last);
   const ageText = last === 0 ? 'none yet' : age < 90 ? `${age} s ago` : `${Math.round(age / 60)} min ago`;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-fg-muted" data-testid="price-badge">
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b4571f]/10 px-2.5 py-1 font-medium text-[#b4571f]">
         <span className="h-1.5 w-1.5 rounded-full bg-[#b4571f]" />
-        RedStone
+        Testnet prices
       </span>
-      <span>
-        Every price is a RedStone report signed by three independent signers, verified on chain by the oracle
-        itself. Last price {ageText}.
-        {unsigned.length > 0 && (
-          <> {unsigned.join(' and ')} {unsigned.length > 1 ? 'are' : 'is'} admin set: RedStone publishes
-          {unsigned.length > 1 ? ' those feeds' : ' that feed'} under a different name than the one this oracle
-          was bound to.</>
-        )}
-      </span>
+      <span>Public market quotes, written on chain every hour. Last price {ageText}.</span>
     </div>
   );
 }

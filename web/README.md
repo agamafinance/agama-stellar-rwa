@@ -93,8 +93,8 @@ rule.
 ## Honest about testnet
 
 The stocks, gold, BENJI and USDC are stand-ins, deployed by this repository and handed out by the faucet.
-The prices are real: RedStone reports signed by three independent signers, verified on chain by the oracle
-itself. The lending is Blend, in an instance of it we deployed because its shared testnet pool can never let
+The prices are public market quotes set hourly by the oracle's admin; the oracle can verify signed RedStone
+reports, and goes back to them once this deployment has a gateway key. The lending is Blend, in an instance of it we deployed because its shared testnet pool can never let
 us borrow. The vault is a stand-in with the two properties the protocol is built around: a deposit lands, a
 withdrawal queues.
 

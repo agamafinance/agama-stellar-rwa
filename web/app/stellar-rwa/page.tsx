@@ -122,7 +122,7 @@ export default function StellarEarnPage() {
         <p className="mt-4 max-w-[640px] text-[15px] text-fg-muted">
           Deposit a tokenized stock. Agama borrows USDC against it at the level you pick, puts it to work in the
           private-credit vault, and permissionless agents hold that level and turn the yield back into more of your
-          stock. Live on Stellar testnet, with stand-in tokens priced off real RedStone reports.
+          stock. Live on Stellar testnet, with stand-in tokens priced off public market quotes.
         </p>
         <div className="mt-7 flex flex-wrap gap-8">
           <Stat
@@ -278,9 +278,9 @@ export default function StellarEarnPage() {
         </div>
 
         <p className="text-[12px] text-fg-muted">
-          Testnet: the shares, gold and USDC are stand-ins, handed out by the Faucet tab. Prices are real RedStone
-          reports, signed by three independent signers and verified on chain by the oracle itself. Lending is Blend,
-          in an instance of it deployed here.
+          Testnet: the shares, gold and USDC are stand-ins, handed out by the Faucet tab. Prices are public
+          market quotes, written on chain every hour by the oracle&apos;s admin. Lending is Blend, in an instance of it
+          deployed here.
         </p>
       </Panel>
     </>

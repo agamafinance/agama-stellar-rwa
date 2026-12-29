@@ -83,8 +83,8 @@ export default function StellarFaucetPage() {
           </h1>
           <p className="mt-4 max-w-[640px] text-[15px] text-fg-muted">
             Grab testnet XLM for fees, then take the stand-in USDC, the nine shares and gold in one approval.
-            Stellar carries none of them yet, so these are ours: SEP-41 tokens priced by RedStone reports signed by
-            three independent signers and verified on chain.
+            Stellar carries none of them yet, so these are ours: SEP-41 tokens priced off public market
+            quotes.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-8">

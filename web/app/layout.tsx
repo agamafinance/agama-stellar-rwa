@@ -30,7 +30,6 @@ export const metadata: Metadata = {
     'tokenized stocks',
     'RWA',
     'Blend',
-    'RedStone',
     'private credit',
     'passkey smart accounts',
   ],
@@ -48,7 +47,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Agama on Stellar: deposit the stock, get more stock',
     description:
-      'Tokenized shares that grow. Soroban contracts, a Blend credit market, RedStone prices verified on chain.',
+      'Tokenized shares that grow. Soroban contracts, a Blend credit market, permissionless agents.',
   },
   robots: { index: true, follow: true },
 };

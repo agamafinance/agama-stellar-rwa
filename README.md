@@ -155,17 +155,17 @@ Judges should be able to tell these apart at a glance, so:
 
 | Real | Stand-in |
 |---|---|
-| The prices: RedStone reports signed by three independent signers, verified on chain by the oracle itself | The ten market tokens. No tokenized equity exists on Stellar yet, DTCC's is coming, so this repository deploys them and hands them out |
+| The price levels: public market quotes, refreshed hourly. They are set by the oracle's admin, not signed, until this deployment has a RedStone key | The ten market tokens. No tokenized equity exists on Stellar yet, DTCC's is coming, so this repository deploys them and hands them out |
 | The lending: Blend v2's own contracts, unmodified wasm, same request codes, same interest model | The dollar. Circle's testnet USDC is not mintable by us, so the pool's USDC is a token we deploy |
 | The verification: `secp256k1_recover` and `keccak256` on chain, a three signer quorum, a maximum age and a maximum move | The credit vault. The live Agama vault takes Circle's USDC, so `contracts/vault` stands in for it with the two properties the protocol is built around: a deposit lands, a withdrawal queues |
 | The passkey accounts: Nido smart accounts on testnet, with Perch rules enforced on chain | The venue. There is nowhere to buy a stand-in share, so the core mints it at the oracle price and keeps the dollars. This is the one place a number comes from us rather than from a signature |
 
 **One thing changed under us on 26 October 2026**, and the honest answer is
-here rather than in a footnote. RedStone is switching its public gateways off:
-they answer `403 public_gateway_rejected` inside windows that grow every day
-and stop serving for good on 29 October. An authenticated gateway, a host and
-a key they issue, replaces them. The keeper reads `REDSTONE_GATEWAY` and
-`REDSTONE_API_KEY` and goes back to signed reports the moment both exist;
+here rather than in a footnote. RedStone switched its public gateways off:
+they answered `403 public_gateway_rejected` inside windows that grew every day
+and stopped serving for good on 29 October. An authenticated gateway, a host and
+a key they issue, replaces them. The keeper reads `REDSTONE_API_KEY`
+and goes back to signed reports the moment it exists;
 until then `keeper/fallback_prices.py` has the oracle's admin set the same
 numbers from a public quote feed, with the oracle's own move cap still
 enforced and no signature behind them. The file says so in its first

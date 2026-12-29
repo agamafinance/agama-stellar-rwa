@@ -65,8 +65,9 @@ and a reserve queued against a pool that is already live is timelocked for a wee
 
 **A stand-in vault.** The live Agama vault takes Circle's USDC and nobody but Circle mints that.
 
-**Two admin-priced markets.** RedStone carries SPY only as SPY---PRE_AFTER and BENJI as
-BENJI_ETHEREUM_FUNDAMENTAL, and the deployed oracle was bound to SPY and BENJI before that was known.
+**Admin-set prices.** RedStone's public gateways closed on 29 October 2026 and the replacement needs a
+key this deployment does not have. Until it does, the oracle's admin writes public market quotes every
+hour, with the oracle's move cap enforced and no signature behind them.
 
 ## The walls, and what each one taught
 

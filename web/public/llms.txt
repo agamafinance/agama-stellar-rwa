@@ -1,6 +1,6 @@
 # Agama on Stellar
 
-> Deposit a tokenized stock, get more of it back. A holder of a tokenized share can only hold it; Agama turns it into a position that grows: the protocol borrows USDC against it on Blend, puts that USDC to work in a private-credit vault, and permissionless agents turn the yield back into more of the same stock. Live on Stellar testnet, contracts in Soroban, prices from RedStone verified on chain.
+> Deposit a tokenized stock, get more of it back. A holder of a tokenized share can only hold it; Agama turns it into a position that grows: the protocol borrows USDC against it on Blend, puts that USDC to work in a private-credit vault, and permissionless agents turn the yield back into more of the same stock. Live on Stellar testnet, contracts in Soroban, prices from public market quotes set hourly by the oracle's admin (the oracle can verify signed RedStone reports, which now need a gateway key).
 
 What makes it different from a lending front end: a falling price is repaid out of the protocol's own buffer rather than by selling the user's stock, because the collateral is what the user came here to keep. What grows is the share count, not a stablecoin balance.
 
