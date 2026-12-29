@@ -112,7 +112,7 @@ comet() {
 
   local id
   id=$(stellar contract invoke --quiet --id "$factory" --source "$SRC" --network "$NET" \
-    -- new_c_pool --salt "$(salt_of comet/v1)" --controller "$ME" \
+    -- new_c_pool --salt "$(salt_of comet/v2)" --controller "$ME" \
        --tokens "[\"$blnd\",\"$usdc\"]" --weights '["8000000","2000000"]' \
        --balances '["10000000000000","2500000000000"]' --swap_fee 30000 | tr -d '"')
   put blend.comet "$id"
@@ -133,7 +133,7 @@ stack() {
   pool_hash=$(up blendPool vendor/blend_pool.wasm)
 
   local pf_salt pf_addr
-  pf_salt=$(salt_of pool-factory/v1)
+  pf_salt=$(salt_of pool-factory/v2)
   pf_addr=$(stellar contract id wasm --salt "$pf_salt" --source-account "$ME" --network "$NET")
   note "pool factory will land at $pf_addr"
 
@@ -193,7 +193,7 @@ pool2() {
   local id
   id=$(stellar contract invoke --quiet --id "$(get blend.poolFactory)" --source "$SRC" \
     --network "$NET" -- deploy --admin "$ME" --name '"Agama Stocks"' \
-      --salt "$(salt_of lending-pool/v3)" --oracle "$(get contracts.oracle)" \
+      --salt "$(salt_of lending-pool/v4)" --oracle "$(get contracts.oracle)" \
       --backstop_take_rate 0 --max_positions 4 --min_collateral 0 | tr -d '"')
   put blend.pool "$id"
   note "pool $id"

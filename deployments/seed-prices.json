@@ -1,13 +1,13 @@
 {
   "comment": "First prices, in dollars. Replaced by relayed RedStone reports as soon as the keeper runs; these exist so the first visitor meets a product rather than a refusal.",
-  "TSLAx": 436.58,
-  "NVDAx": 181.36,
-  "AAPLx": 262.24,
-  "MSFTx": 522.14,
-  "AMZNx": 227.81,
-  "GOOGLx": 259.02,
-  "METAx": 735.9,
-  "SPYx": 678.3,
+  "TSLAx": 387.69,
+  "NVDAx": 142.05,
+  "AAPLx": 344.53,
+  "MSFTx": 462.93,
+  "AMZNx": 274.07,
+  "GOOGLx": 288.88,
+  "METAx": 724.66,
+  "SPYx": 738.48,
   "BENJI": 1.0,
-  "GOLDx": 4113.0
+  "GOLDx": 3601.4
 }
