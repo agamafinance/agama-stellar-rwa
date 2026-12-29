@@ -237,6 +237,16 @@ seed() {
     note "buffer already funded"
   fi
 
+  # The one click faucet pays its dollars out of what the core holds above the
+  # buffer. Left to the dollar's own cooldown, that is one visitor an hour.
+  if [ "$(get seed.faucet)" != "yes" ]; then
+    inv "$usdc" mint --to "$core_id" --amount 10000000000000 >/dev/null
+    put seed.faucet yes
+    note "1,000,000 USDC for the faucet to hand out"
+  else
+    note "faucet already stocked"
+  fi
+
   feeds
   prices
 }

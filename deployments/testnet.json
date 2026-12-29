@@ -212,6 +212,7 @@
   },
   "seed": {
     "supplied": "yes",
-    "buffer": "yes"
+    "buffer": "yes",
+    "faucet": "yes"
   }
 }
