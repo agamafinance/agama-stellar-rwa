@@ -18,9 +18,21 @@
 /// call's authorisation tree, which here means the core for the call itself and
 /// the stock's token for the transfer inside it.
 
-import { Account, Contract, StrKey, TransactionBuilder, rpc, scValToNative, xdr } from '@stellar/stellar-sdk';
+import {
+  Account,
+  Contract,
+  Keypair,
+  Operation,
+  StrKey,
+  TransactionBuilder,
+  rpc,
+  scValToNative,
+  xdr,
+} from '@stellar/stellar-sdk';
 
 import { CORE, PASSPHRASE, RPC, type Stock } from '@/lib/stellar/config';
+import { read } from '@/lib/stellar/rpc';
+import { addr, u32 } from '@/lib/stellar/scval';
 import { scrollNow } from '@/lib/stellar/scroll';
 import {
   ensureSessionKey,
@@ -166,10 +178,78 @@ export function takeArmed(): Armed | null {
 
 export const dropArmed = () => localStorage.removeItem(ARMED);
 
+/// Nido's own record of which classic account pays each wallet's fees.
+const FEE_BUDGET = 'CBZB3ZGEFD3VFXPNKVNUIDUHQXHR7HJFAI3XSPMSUXRAEXX2LHWZZUOH';
+const FEE_FLOOR = 1_000;
+
+/// The account that pays this wallet's network fees, if it has one.
+async function feeAccount(account: string): Promise<string | null> {
+  const count = await read<number>(FEE_BUDGET, 'count', [addr(account)]);
+  // Newest first: a renewed budget is appended, and the old one is closed.
+  for (let i = (count ?? 0) - 1; i >= 0; i--) {
+    const s = await read<{ closed: boolean; config: { fee: string } }>(FEE_BUDGET, 'status', [
+      addr(account),
+      u32(i),
+    ]);
+    if (s && !s.closed) return s.config.fee;
+  }
+  return null;
+}
+
+/// Make sure Nido can afford to apply the rule it is about to be asked for.
+///
+/// A new wallet's fee account is left with about 7.5 spendable XLM, and Nido
+/// refuses to send a first rule unless it holds the whole resource fee, about
+/// 16.5. So every new visitor would be stopped at their first action. This is
+/// testnet, where XLM is free: a throwaway account takes Friendbot's 10,000
+/// and merges into the fee account.
+///
+/// Never throws. If it fails the owner still reaches Nido, which says itself
+/// what is missing.
+async function topUpFees(account: string): Promise<void> {
+  try {
+    const fee = await feeAccount(account);
+    if (!fee) return;
+    const horizon = await fetch(`https://horizon-testnet.stellar.org/accounts/${fee}`, { cache: 'no-store' });
+    if (!horizon.ok) return;
+    const { balances } = (await horizon.json()) as { balances: { asset_type: string; balance: string }[] };
+    const held = Number(balances.find((b) => b.asset_type === 'native')?.balance ?? 0);
+    if (held >= FEE_FLOOR) return;
+
+    const key = Keypair.random();
+    const funded = await fetch(friendbotUrl(key.publicKey()));
+    if (!funded.ok) return;
+    const tx = new TransactionBuilder(await server.getAccount(key.publicKey()), {
+      fee: '10000',
+      networkPassphrase: PASSPHRASE,
+    })
+      .addOperation(Operation.accountMerge({ destination: fee }))
+      .setTimeout(60)
+      .build();
+    tx.sign(key);
+    const sent = await server.sendTransaction(tx);
+    if (sent.status === 'ERROR') return;
+    for (let i = 0; i < 20; i++) {
+      const got = await server.getTransaction(sent.hash);
+      if (got.status !== 'NOT_FOUND') return;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  } catch {
+    // Deliberate: see above.
+  }
+}
+
 /// Send the owner to Nido to sign this action, and remember what it was.
 /// Navigates away: nothing after this runs.
-export function signFor(account: string, fn: string, stock: Stock | undefined, armed: Armed) {
-  arm({ scroll: scrollNow(), ...armed });
+export async function signFor(
+  account: string,
+  fn: string,
+  stock: Stock | undefined,
+  armed: Armed,
+): Promise<never> {
+  const scroll = scrollNow();
+  await topUpFees(account);
+  arm({ scroll, ...armed });
   return requestSession({
     account,
     grants: grantsToSign(account, fn, stock),
@@ -202,7 +282,8 @@ export const statusFor = (account: string, grants: Grant[]) => sessionStatus(acc
 
 /// Send the owner to Nido to approve what is missing. Navigates away; the
 /// answer is picked up by `resume` on the way back.
-export function askFor(account: string, grants: Grant[]): Promise<never> {
+export async function askFor(account: string, grants: Grant[]): Promise<never> {
+  await topUpFees(account);
   const status = sessionStatus(account, grants);
   const ask = status.state === 'ask' ? status.ask : grants;
   return requestSession({ account, grants: ask, base: NIDO_BASE, friendbotUrl });
