@@ -29,40 +29,30 @@ from eth_keys import keys
 from eth_utils import keccak
 
 GATEWAYS = [
-    "https://oracle-gateway-1.a.redstone.finance",
-    "https://oracle-gateway-2.a.redstone.finance",
+    "https://oracle-gateway.a.redstone.finance",
 ]
 SERVICE = "redstone-primary-prod"
 DECIMALS = 8
 VALUE_BYTES = 32
 MARKER = bytes.fromhex("000002ed57011e0000")
 
-# RedStone is switching its public gateways off. Since 2026-10-26 they answer
-# 403 `public_gateway_rejected` inside windows that grow every day, and from
-# 2026-10-29 they stop serving for good. An authenticated gateway takes their
-# place: a host and a key RedStone issues, which no public host accepts.
+# RedStone's public gateways stopped for good on 2026-10-29 and their names no
+# longer resolve. The one above, from RedStone's SDK 1.0, answers 403 without a
+# key RedStone issues. The key alone is enough to go back to signed reports:
 #
-# So the gateway list is configuration now, not a constant. Set both and this
-# keeper goes on exactly as before:
-#
-#     REDSTONE_GATEWAY=https://<your-gateway>  REDSTONE_API_KEY=<key>
-#
-# The key goes in the header RedStone's own SDK sends; the query parameter is
-# there because some of their deployments read it from there instead, and
-# sending both costs nothing.
+#     REDSTONE_API_KEY=<key>      (REDSTONE_GATEWAY overrides the host)
 GATEWAY_ENV = "REDSTONE_GATEWAY"
 KEY_ENV = "REDSTONE_API_KEY"
 PUBLIC_OFF = (
-    "RedStone's public gateways are closed (403 public_gateway_rejected). They stop for "
-    f"good on 2026-10-29. Set {GATEWAY_ENV} and {KEY_ENV} to an authenticated gateway, or "
-    "price the markets by hand with ./scripts/deploy.sh prices."
+    "RedStone's gateway wants a key (403). Its public gateways are closed since "
+    f"2026-10-29. Set {KEY_ENV}, or price the markets with keeper/fallback_prices.py."
 )
 
 
 def gateways():
     """Where to ask, authenticated one first when there is one."""
     private = os.environ.get(GATEWAY_ENV)
-    return [private.rstrip("/")] + GATEWAYS if private else list(GATEWAYS)
+    return [private.rstrip("/")] if private else list(GATEWAYS)
 
 
 def fetch(service=SERVICE, timeout=30):
@@ -71,9 +61,7 @@ def fetch(service=SERVICE, timeout=30):
     last = None
     rejected = False
     for base in gateways():
-        url = f"{base}/data-packages/latest/{service}"
-        if key:
-            url += f"?apiKey={key}"
+        url = f"{base}/v2/data-packages/latest/{service}"
         request = urllib.request.Request(url)
         if key:
             request.add_header("x-api-key", key)
