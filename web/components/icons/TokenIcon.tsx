@@ -10,7 +10,7 @@ const TOKENS: Record<string, TokenInfo> = {
   NVDAx: { bg: '#76B900', fg: '#fff', symbol: 'N', logo: '/stocks/nvdax.png' },
   SPYx: { bg: '#1B1BFF', fg: '#fff', symbol: 'S', logo: '/stocks/spyx.png' },
   AAPLx: { bg: '#000000', fg: '#fff', symbol: 'A', logo: '/stocks/aaplx.svg' },
-  BENJI: { bg: '#0e7a5f', fg: '#fff', symbol: 'B' },
+  BENJI: { bg: '#006B5E', fg: '#fff', symbol: 'B', logo: '/stocks/benji.png' },
   GOOGLx: { bg: '#4285F4', fg: '#fff', symbol: 'G', logo: '/stocks/googlx.png' },
   MSFTx: { bg: '#737373', fg: '#fff', symbol: 'M', logo: '/stocks/msftx.png' },
   AMZNx: { bg: '#FF9900', fg: '#000', symbol: 'A', logo: '/stocks/amznx.png' },
