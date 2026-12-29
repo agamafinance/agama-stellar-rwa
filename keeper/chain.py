@@ -29,7 +29,7 @@ class Chain:
     def call(self, contract_id, fn, source=None, **kwargs):
         """Invoke, and give back the decoded return value."""
         args = [
-            "contract", "invoke", "--quiet",
+            "contract", "invoke",
             "--id", contract_id,
             "--source", source or self.source,
             "--network", self.network,

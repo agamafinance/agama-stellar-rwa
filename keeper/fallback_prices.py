@@ -20,6 +20,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -30,7 +31,9 @@ SOURCE = os.environ.get("STELLAR_ACCOUNT", "agama")
 UNIT = 10_000_000
 
 # What each market is, where the public quote lives. BENJI is a money fund:
-# its NAV is a dollar by construction, not a quote.
+# its NAV is a dollar by construction, not a quote. USDC is the reserve every
+# position borrows, so it is priced here too: Blend refuses any borrow against
+# a price older than a day (error 1210), whichever side of the loan it is on.
 QUOTES = {
     "TSLAx": "TSLA",
     "NVDAx": "NVDA",
@@ -42,6 +45,7 @@ QUOTES = {
     "SPYx": "SPY",
     "GOLDx": "GC=F",
     "BENJI": None,
+    "USDC": None,
 }
 CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1d&range=1d"
 
@@ -63,7 +67,7 @@ def quote(symbol):
 def set_price(oracle, token, price):
     out = subprocess.run(
         [
-            "stellar", "contract", "invoke", "--quiet",
+            "stellar", "contract", "invoke",
             "--id", oracle, "--source", SOURCE, "--network", NETWORK, "--send=yes",
             "--", "set_price",
             "--asset", json.dumps({"Stellar": token}),
@@ -82,16 +86,25 @@ def main():
     wanted = sys.argv[1:] or list(QUOTES)
     print("Admin prices, because RedStone's gateway is shut. Not signed, not verified.")
     for symbol in wanted:
-        token = deployment["stocks"].get(symbol)
+        token = deployment["blend"]["usdc"] if symbol == "USDC" else deployment["stocks"].get(symbol)
         if not token:
             print(f"  {symbol}: not a market here")
             continue
         try:
             dollars = 1.0 if QUOTES.get(symbol) is None else quote(QUOTES[symbol])
-            set_price(oracle, token, int(round(dollars * UNIT)))
+            for attempt in range(3):
+                try:
+                    set_price(oracle, token, int(round(dollars * UNIT)))
+                    break
+                except RuntimeError:
+                    # Usually a sequence number lost to another job on the
+                    # same account, which is gone a few seconds later.
+                    if attempt == 2:
+                        raise
+                    time.sleep(6)
             print(f"  {symbol}: ${dollars:,.2f}")
         except Exception as e:  # noqa: BLE001 - one bad feed must not stop the rest
-            print(f"  {symbol}: {e}")
+            print(f"  {symbol}: {e or type(e).__name__}")
 
 
 if __name__ == "__main__":
