@@ -28,10 +28,10 @@ No tokenized equity exists on Stellar yet, DTCC's is coming, so the shares, gold
 
 ## On chain, on Stellar testnet
 
-- [Core](https://stellar.expert/explorer/testnet/contract/CBT6PZFSMT7D6K7L25QRFXACF7U5EHZA7II7KIOR7FREF3XB2SAZYAFD): CBT6PZFSMT7D6K7L25QRFXACF7U5EHZA7II7KIOR7FREF3XB2SAZYAFD
-- [Oracle](https://stellar.expert/explorer/testnet/contract/CBTNXB4KM4UKW25Z6UF22FOABSYS6AFJP34Y4DXBCLIQNYVPK255PJ6M): CBTNXB4KM4UKW25Z6UF22FOABSYS6AFJP34Y4DXBCLIQNYVPK255PJ6M
-- [Vault](https://stellar.expert/explorer/testnet/contract/CCVVFPL5ZUTBEKJYS4AGRPFHLOO42TPTUMACHXBQPUW3YTZ23AIAE5GF): CCVVFPL5ZUTBEKJYS4AGRPFHLOO42TPTUMACHXBQPUW3YTZ23AIAE5GF
-- [Blend pool](https://stellar.expert/explorer/testnet/contract/CCNJ6D3ITLT22QCVNTD3AVEY4ANE3FYXSKIQTLFXTLPOSPWLWWTPHCCG): our own instance, because the shared testnet pool can never leave supply-only mode for us
+- [Core](https://stellar.expert/explorer/testnet/contract/CCM44UCBTNAK32KMJQ37ESMLO4BWVPOF5CMJSLX7MBPYCBM73Z2QPR6B): CCM44UCBTNAK32KMJQ37ESMLO4BWVPOF5CMJSLX7MBPYCBM73Z2QPR6B
+- [Oracle](https://stellar.expert/explorer/testnet/contract/CBN6KIHM3QGVFFWUBU3Y4RRYU45ICFIYS7OCXHX4UHEZQICA3SUGGF3C): CBN6KIHM3QGVFFWUBU3Y4RRYU45ICFIYS7OCXHX4UHEZQICA3SUGGF3C
+- [Vault](https://stellar.expert/explorer/testnet/contract/CA2E2JLNEQXECVLCF6DJNTHSJELXDYE6T33KZCDAS6T3ED2K3TTOA5OL): CA2E2JLNEQXECVLCF6DJNTHSJELXDYE6T33KZCDAS6T3ED2K3TTOA5OL
+- [Blend pool](https://stellar.expert/explorer/testnet/contract/CBPOFSW3AKX4MCKL67WFZK35OUOA5L74A333RLVUZPQ7FG4GQONMYT2S): our own instance, because the shared testnet pool can never leave supply-only mode for us
 
 ## Optional
 
