@@ -15,6 +15,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
  */
 export async function walkGrants(p, { timeout = 420_000, start = 120_000 } = {}) {
   const seen = new Set();
+  let reloads = 0;
   // Wait for the ceremony to begin before reading the page: the first action
   // of a session also makes this app's key and waits on Friendbot to fund it,
   // so several seconds pass on the app's own page before anything navigates.
@@ -45,6 +46,18 @@ export async function walkGrants(p, { timeout = 420_000, start = 120_000 } = {})
       if (!seen.has(label)) {
         console.log(`  rule ${label}: ${capped === 'asked-none' ? 'no cap, accepted as uncapped' : 'under the cap the app asked for'}`);
         seen.add(label);
+      }
+      // Nido reads the account's document first and leaves the button off when
+      // that read fails, asking to try again. So try again, and say so.
+      const ready = await p
+        .waitFor(`document.getElementById('approve')?.disabled === false`, { timeout: 15_000 })
+        .catch(() => false);
+      if (!ready) {
+        if (++reloads > 3) throw new Error('Nido could not read the account, three reloads in a row');
+        console.log('  Nido could not read the account, reloading its page');
+        await p.eval('location.reload()').catch(() => {});
+        await sleep(3000);
+        continue;
       }
       await p.clickId('approve');
       await sleep(2500);
